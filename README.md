@@ -10,7 +10,7 @@
 python3 -m http.server 8000 --bind 0.0.0.0
 ```
 
-افتح `index.html` للموقع و`admin.html` للوحة التحكم عبر الخادم نفسه (بنفس المضيف والمنفذ).
+افتح `index.html` للموقع و`dashboard/admin.html` للوحة التحكم عبر الخادم نفسه (بنفس المضيف والمنفذ).
 
 ## لوحة التحكم
 
@@ -31,7 +31,7 @@ python3 -m http.server 8000 --bind 0.0.0.0
 node --check main.js
 node --check site-data.js
 node --check site-content.js
-node --check admin.js
+node --check dashboard/admin.js
 ```
 
 للتحقق الوظيفي: أضف برنامجًا في اللوحة ثم أعد تحميل الموقع من الأصل نفسه، وتحقق من ظهوره، ثم إخفائه وتعديله وحذفه. اختبر تصدير البيانات واستيرادها وتحديث إعدادات التواصل.
