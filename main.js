@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const message = String(formData.get('message')).trim();
 
     // رقم واتساب مدار تك غير موجود في ملف التكليف؛ ضع الرقم الرسمي هنا مع رمز الدولة
-    const whatsappNumber = '970000000000';
+    const whatsappNumber = window.MadarData?.read().settings.whatsapp || '';
     const text = [
       'مرحباً مدار تك، لدي استفسار جديد:',
       `الاسم: ${name}`,
@@ -38,8 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `الرسالة: ${message}`
     ].join('\n');
 
-    if (whatsappNumber === '970000000000') {
-      feedback.textContent = 'النموذج جاهز. لتفعيل الإرسال، استبدل رقم واتساب التجريبي في ملف js/main.js برقم مدار تك الرسمي (مع رمز الدولة).';
+    if (!whatsappNumber) {
+      feedback.textContent = 'الإرسال غير مفعّل حاليًا. يرجى التواصل عبر البريد الإلكتروني أو إنستغرام.';
       return;
     }
 

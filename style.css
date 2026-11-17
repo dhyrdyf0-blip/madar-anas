@@ -181,7 +181,7 @@ a { text-decoration: none; }
 /* ===== التعديلات الجديدة ===== */
 @font-face {
   font-family: "Dahab";
-  src: url("../assets/Dahab-Arabic-Bold.otf") format("opentype");
+  src: url("Dahab-Arabic-Bold.otf") format("opentype");
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
