@@ -20,3 +20,20 @@
   .sidebar nav { display: grid; }
   .sidebar nav button { padding: 12px; font-size: 13px; }
 }
+
+.sidebar-tone { white-space: nowrap; }
+.sidebar-tone[aria-pressed="true"] { border-color: var(--yellow); background: var(--yellow-soft); }
+.sidebar.sidebar-light {
+  background: var(--white);
+  color: var(--navy);
+  border-inline-end: 1px solid #dce2e8;
+}
+.sidebar-light :is(.brand, .sidebar-bottom a, nav button) { color: var(--navy); }
+.sidebar-light :is(.brand em, .brand small, .nav-label) { color: var(--focus); }
+.sidebar-light .sidebar-bottom { border-color: #dce2e8; }
+.sidebar-light nav button:hover { background: var(--yellow-soft); color: var(--navy); }
+.sidebar-light nav button[aria-current] { background: var(--navy); color: var(--white); }
+
+@media (max-width: 470px) {
+  .topbar-heading > span { display: none; }
+}
