@@ -30,30 +30,6 @@
     }
   });
 
-  const toneButton = $('.sidebar-tone');
-  const toneKey = 'madar-dashboard-sidebar-tone';
-
-  function setSidebarTone(light) {
-    sidebar.classList.toggle('sidebar-light', light);
-    toneButton.setAttribute('aria-pressed', String(light));
-  }
-
-  try {
-    setSidebarTone(localStorage.getItem(toneKey) === 'light');
-  } catch {
-    setSidebarTone(false);
-  }
-
-  toneButton.addEventListener('click', () => {
-    const light = toneButton.getAttribute('aria-pressed') === 'false';
-    setSidebarTone(light);
-    try {
-      localStorage.setItem(toneKey, light ? 'light' : 'navy');
-    } catch {
-      // The choice still applies for the current page.
-    }
-  });
-
   let data = MadarData.read(), view = 'overview';
   const names = {overview:'نظرة عامة',programs:'البرامج التدريبية',services:'الخدمات',settings:'إعدادات الموقع'};
   const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
