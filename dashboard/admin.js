@@ -1,5 +1,35 @@
 (() => {
   const $ = s => document.querySelector(s);
+  const sidebar = $('#dashboardSidebar');
+  const menuButton = $('.menu-toggle');
+  const mobile = window.matchMedia('(max-width: 650px)');
+  let manualMenu = false;
+
+  function setMenuOpen(open) {
+    if (!open && sidebar.contains(document.activeElement)) menuButton.focus();
+    sidebar.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+  }
+
+  setMenuOpen(!mobile.matches);
+  mobile.addEventListener('change', () => {
+    if (!manualMenu) setMenuOpen(!mobile.matches);
+  });
+  menuButton.addEventListener('click', () => {
+    manualMenu = true;
+    const opening = sidebar.hidden;
+    setMenuOpen(opening);
+    if (opening) sidebar.querySelector('[aria-current="page"]').focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !sidebar.hidden &&
+        (sidebar.contains(event.target) || event.target === menuButton)) {
+      manualMenu = true;
+      setMenuOpen(false);
+    }
+  });
+
   let data = MadarData.read(), view = 'overview';
   const names = {overview:'نظرة عامة',programs:'البرامج التدريبية',services:'الخدمات',settings:'إعدادات الموقع'};
   const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

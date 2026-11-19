@@ -1,0 +1,57 @@
+@font-face {
+  font-family: Dahab;
+  src: url("Dahab-Arabic-Bold.otf") format("opentype");
+  font-display: swap;
+}
+
+:root {
+  --navy: #0B1F3A;
+  --white: #FFFFFF;
+  --yellow: #FFD447;
+  --yellow-hover: #FFE478;
+  --yellow-soft: #FFF3C4;
+  --paper: #F5F7FA;
+  --focus: #806000;
+  --brand-font: Dahab, Cairo, Arial, sans-serif;
+}
+
+.brand-mark, .menu-toggle {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px 12px 12px 3px;
+  font: bold 1.25rem var(--brand-font);
+}
+
+.menu-toggle {
+  gap: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--yellow);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-toggle:hover { background: var(--yellow-hover); }
+.menu-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.menu-toggle span {
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(6px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-6px) rotate(-45deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-toggle span { transition: transform .2s, opacity .2s; }
+}

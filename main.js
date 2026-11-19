@@ -4,16 +4,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const yearElement = document.getElementById('year');
   if (yearElement) yearElement.textContent = new Date().getFullYear();
 
-  // إغلاق قائمة Bootstrap بعد اختيار رابط على الشاشات الصغيرة
   const nav = document.getElementById('mainNav');
-  const navLinks = document.querySelectorAll('#mainNav .nav-link, #mainNav .nav-cta');
-  navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      if (window.innerWidth < 992 && nav.classList.contains('show') && window.bootstrap) {
-        bootstrap.Collapse.getOrCreateInstance(nav).hide();
-      }
-    });
+  const menuButton = document.querySelector('[aria-controls="mainNav"]');
+  const mobile = window.matchMedia('(width < 992px)');
+
+  function setMenuOpen(open) {
+    nav.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+  }
+
+  menuButton.addEventListener('click', () => {
+    setMenuOpen(!nav.classList.contains('is-open'));
   });
+  nav.addEventListener('click', (event) => {
+    if (mobile.matches && event.target.closest('a')) {
+      setMenuOpen(false);
+      menuButton.focus({ preventScroll: true });
+    }
+  });
+  menuButton.closest('nav').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
+  });
+  mobile.addEventListener('change', () => setMenuOpen(false));
 
   // إرسال بيانات النموذج إلى واتساب
   const form = document.getElementById('contactForm');
