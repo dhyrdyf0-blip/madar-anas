@@ -21,8 +21,27 @@
   .sidebar nav button { padding: 12px; font-size: 13px; }
 }
 
-.sidebar-tone { white-space: nowrap; }
-.sidebar-tone[aria-pressed="true"] { border-color: var(--yellow); background: var(--yellow-soft); }
+.sidebar-tone {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #46536b;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--white);
+}
+.sidebar-tone:hover { background: #163751; }
+.sidebar-tone[aria-pressed="true"] { border-color: var(--yellow); }
+.sidebar-tone-icon {
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
 .sidebar.sidebar-light {
   background: var(--white);
   color: var(--navy);
