@@ -1,23 +1,92 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم | مدار تك</title><script src="../theme.js"></script><link rel="stylesheet" href="../brand.css"><link rel="stylesheet" href="admin.css"><script src="../site-data.js" defer></script><script src="admin.js" defer></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم | مدار تك</title>
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../brand.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="../site-data.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
 <body>
-<aside class="sidebar" id="dashboardSidebar"><a class="brand" href="../index.html#home" aria-label="مدار تك — العودة للصفحة الرئيسية"><b class="brand-mark">م</b><span>مدار <em>تك</em><small>مساحة الإدارة</small></span></a><p class="nav-label">إدارة الموقع</p><nav aria-label="أقسام لوحة التحكم"><button data-view="overview" aria-current="page">▦ <span>نظرة عامة</span></button><button data-view="programs">◈ <span>البرامج التدريبية</span></button><button data-view="services">✳ <span>الخدمات</span></button><button data-view="settings">⚙ <span>إعدادات الموقع</span></button></nav><div class="sidebar-bottom"><span class="status-dot"></span> مساحة عمل محلية<a href="../index.html#home">العودة للرئيسية ↗</a></div></aside>
-<main class="workspace"><header class="topbar"><div class="topbar-heading">
-<button class="menu-toggle" type="button" aria-controls="dashboardSidebar" aria-expanded="true" aria-label="إغلاق القائمة">
-  <span aria-hidden="true"></span>
-  <span aria-hidden="true"></span>
-  <span aria-hidden="true"></span>
-</button>
-<button class="theme-toggle" type="button" aria-label="المظهر الداكن" title="تبديل المظهر" aria-pressed="false">
-  <span class="theme-toggle-icon" aria-hidden="true"></span>
-</button>
-<span>مساحة العمل <span class="separator">/</span> <strong id="breadcrumb">نظرة عامة</strong></span></div><a href="../index.html#home" class="button secondary">العودة للرئيسية ↗</a></header><div class="content"><div class="page-heading"><div><p class="eyebrow">MADAR TECH / CONTROL PANEL</p><h1 id="pageTitle">أهلًا بك في مدار تك <span>✳</span></h1><p id="pageDescription">كل ما تحتاجه لإدارة محتوى موقعك، في مكان واحد.</p></div><span id="today" class="date"></span></div>
-<div class="notice">◉ <span>التغييرات محفوظة في هذا المتصفح فقط. نشرها لجميع الزوار وحماية اللوحة بتسجيل دخول يتطلبان خادمًا وقاعدة بيانات.</span></div>
-<div id="feedback" role="status" aria-live="polite"></div>
-<section id="overview" class="view"><div class="stats" id="stats"></div><div class="overview-grid"><article class="panel welcome"><span class="eyebrow">خطوتك القادمة</span><h2>محتوى متجدد.<br>فرص أكبر للتعلّم.</h2><p>أضف برامجك وخدماتك، ورتّب ظهورها على واجهة الموقع.</p><button class="button" data-go="programs">إدارة البرامج ←</button><span class="decoration" aria-hidden="true">✳</span></article><article class="panel"><h2>الوصول السريع</h2><div class="quick-actions"><button data-go="programs">◈ <span>البرامج التدريبية<small>إضافة وتعديل البرامج</small></span>←</button><button data-go="services">✳ <span>خدمات مدار تك<small>إدارة الخدمات المتاحة</small></span>←</button><button data-go="settings">⚙ <span>بيانات التواصل<small>تحديث قنوات التواصل</small></span>←</button></div></article></div><article class="panel"><div class="panel-heading"><h2>البرامج الحالية</h2><button class="text-button" data-go="programs">عرض الكل ←</button></div><div id="recent"></div></article></section>
-<section id="contentView" class="view" hidden><article class="panel"><div class="panel-heading"><h2 id="listTitle"></h2><button class="button" id="addItem">＋ إضافة جديد</button></div><div class="filters"><label class="search">بحث <input id="search" type="search" placeholder="ابحث بالاسم أو الوصف…"></label><label>الحالة <select id="filter"><option value="all">كل الحالات</option><option value="published">ظاهر</option><option value="draft">مخفي</option></select></label></div><div class="table-scroll"><table><thead><tr><th>العنوان</th><th>التصنيف / الرمز</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="items"></tbody></table></div><p id="empty" class="empty" hidden>لا توجد عناصر مطابقة. أضف محتوى جديدًا أو غيّر البحث.</p></article></section>
-<section id="settings" class="view" hidden><article class="panel"><h2>بيانات التواصل</h2><p class="muted">تنعكس هذه البيانات على الموقع في المتصفح نفسه.</p><form id="settingsForm" class="form-grid"><label>البريد الإلكتروني<input name="email" type="email" required maxlength="200" dir="ltr"></label><label>اسم المستخدم على إنستغرام<input name="instagram" required pattern="[a-zA-Z0-9._]{1,30}" maxlength="30" dir="ltr"></label><label class="full">العنوان<input name="address" required maxlength="500"></label><label>رقم واتساب<input name="whatsapp" type="tel" pattern="[1-9][0-9]{6,14}" placeholder="970…" dir="ltr"><small>مع رمز الدولة، دون + أو مسافات. اتركه فارغًا لتعطيل الإرسال.</small></label><div class="full"><button class="button" type="submit">حفظ التغييرات</button></div></form></article><article class="panel backup"><h2>نسخة من المحتوى</h2><p>صدّر بياناتك إلى ملف JSON، أو استورد نسخة محفوظة. الاستيراد يستبدل المحتوى المحلي بعد التأكيد.</p><div class="actions"><button id="exportData" class="button secondary">↓ تصدير البيانات</button><label class="button secondary">↑ استيراد البيانات<input id="importData" type="file" accept="application/json,.json" hidden></label></div></article></section>
-<footer>مدار تك <span>نتعلم اليوم لنصنع فرص الغد.</span></footer></div></main>
-<dialog id="editor"><form id="itemForm"><div class="panel-heading"><h2 id="editorTitle">إضافة عنصر</h2><button type="button" class="icon-button" id="closeEditor" aria-label="إغلاق">×</button></div><input name="id" type="hidden"><label>العنوان<input name="title" required maxlength="120"></label><label id="categoryLabel">التصنيف / الرمز<input name="category" required maxlength="80"></label><label>الوصف<textarea name="description" required maxlength="2000" rows="4"></textarea></label><label class="checkbox"><input name="published" type="checkbox" checked> إظهار في الموقع</label><div class="actions"><button class="button" type="submit">حفظ العنصر</button><button class="button secondary" id="cancelEditor" type="button">إلغاء</button></div></form></dialog>
-</body></html>
+  <header class="topbar">
+    <div class="topbar-group">
+      <button class="menu-toggle" type="button" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="فتح القائمة">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+      <span class="breadcrumb">لوحة التحكم <span aria-hidden="true">/</span> <strong id="breadcrumb">نظرة عامة</strong></span>
+    </div>
+    <div class="topbar-group">
+      <button class="theme-toggle" type="button" aria-label="المظهر الداكن" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-label">المظهر</span>
+      </button>
+      <a class="button secondary site-link" href="../index.html">عرض الموقع <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="menu-backdrop" hidden></div>
+  <aside class="sidebar" id="dashboardSidebar" hidden>
+    <a class="brand" href="#overview"><b class="brand-mark" aria-hidden="true">م</b><span>مدار تك<small>لوحة التحكم</small></span></a>
+    <nav aria-label="أقسام لوحة التحكم">
+      <a href="#overview" data-view="overview" aria-current="page"><span aria-hidden="true">▦</span>نظرة عامة</a>
+      <a href="#programs" data-view="programs"><span aria-hidden="true">◇</span>البرامج التدريبية</a>
+      <a href="#services" data-view="services"><span aria-hidden="true">✳</span>الخدمات</a>
+      <a href="#settings" data-view="settings"><span aria-hidden="true">⚙</span>إعدادات التواصل</a>
+      <a href="#backup" data-view="backup"><span aria-hidden="true">⇅</span>النسخ الاحتياطي</a>
+    </nav>
+    <p class="sidebar-note"><span aria-hidden="true"></span>حفظ محلي في هذا المتصفح</p>
+  </aside>
+  <main class="workspace" id="workspace">
+    <div class="content">
+      <header class="page-heading">
+        <div><h1 id="pageTitle" tabindex="-1">نظرة عامة</h1><p id="pageDescription">تابع محتوى الموقع من مكان واحد.</p></div>
+        <time id="today" class="date"></time>
+      </header>
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <section id="overview" class="view" aria-labelledby="pageTitle">
+        <article class="welcome">
+          <div><h2>إدارة محتوى مدار تك</h2><p>أضف البرامج والخدمات وحدد ما يظهر للزوار.</p><a class="button" href="#programs">إدارة البرامج <span aria-hidden="true">←</span></a></div>
+        </article>
+        <div class="stats" id="stats"></div>
+        <article class="panel">
+          <div class="panel-heading"><h2>البرامج الحالية</h2><a class="text-button" href="#programs">عرض الكل ←</a></div>
+          <div id="recent"></div>
+        </article>
+      </section>
+      <section id="programs" class="view catalog" aria-labelledby="pageTitle" hidden></section>
+      <section id="services" class="view catalog" aria-labelledby="pageTitle" hidden></section>
+      <section id="settings" class="view" aria-labelledby="pageTitle" hidden>
+        <article class="panel"><h2>بيانات التواصل</h2>
+          <form id="settingsForm" class="form-grid"><label>البريد الإلكتروني<input name="email" type="email" required maxlength="200" dir="ltr"></label><label>اسم المستخدم على إنستغرام<input name="instagram" required pattern="[a-zA-Z0-9._]{1,30}" maxlength="30" dir="ltr"></label><label class="full">العنوان<input name="address" required maxlength="500"></label><label>رقم واتساب<input name="whatsapp" type="tel" pattern="[1-9][0-9]{6,14}" placeholder="970…" dir="ltr"><small>مع رمز الدولة، دون + أو مسافات. اتركه فارغًا لتعطيل الإرسال.</small></label><div class="full"><button class="button" type="submit">حفظ التغييرات</button></div></form>
+        </article>
+      </section>
+      <section id="backup" class="view" aria-labelledby="pageTitle" hidden>
+        <article class="panel backup">
+          <h2>نسخة من المحتوى</h2>
+          <p>يستبدل الاستيراد المحتوى المحفوظ في هذا المتصفح بعد التأكيد.</p>
+          <div class="actions">
+            <button id="exportData" class="button secondary" type="button">↓ تصدير JSON</button>
+            <label class="button secondary import-button">↑ استيراد JSON
+              <input id="importData" type="file" accept="application/json,.json" aria-label="استيراد JSON">
+            </label>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+  <template id="catalogTemplate">
+    <article class="panel">
+      <div class="panel-heading"><h2 class="list-title"></h2><button class="button add-item" type="button"></button></div>
+      <div class="filters">
+        <label>بحث <input class="search" type="search" placeholder="ابحث بالاسم أو الوصف…"></label>
+        <label>الحالة <select class="filter"><option value="all">كل الحالات</option><option value="published">ظاهر</option><option value="draft">مخفي</option></select></label>
+      </div>
+      <ul class="items"></ul>
+      <p class="empty" hidden>لا توجد عناصر مطابقة. أضف محتوى جديدًا أو غيّر البحث.</p>
+    </article>
+  </template>
+  <dialog id="editor" aria-labelledby="editorTitle"><form id="itemForm"><div class="panel-heading"><h2 id="editorTitle">إضافة عنصر</h2><button type="button" class="icon-button" id="closeEditor" aria-label="إغلاق">×</button></div><input name="id" type="hidden"><label>العنوان<input name="title" required maxlength="120"></label><label id="categoryLabel">التصنيف / الرمز<input name="category" required maxlength="80"></label><label>الوصف<textarea name="description" required maxlength="2000" rows="4"></textarea></label><label class="checkbox"><input name="published" type="checkbox" checked> إظهار في الموقع</label><div class="actions"><button class="button" type="submit">حفظ العنصر</button><button class="button secondary" id="cancelEditor" type="button">إلغاء</button></div></form></dialog>
+
+</body>
+</html>
