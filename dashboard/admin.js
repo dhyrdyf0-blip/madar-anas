@@ -49,6 +49,8 @@
     overview: ['نظرة عامة', 'تابع محتوى الموقع من مكان واحد.'],
     programs: ['البرامج التدريبية', 'أضف برامج الموقع وعدّل محتواها وحالة ظهورها.'],
     services: ['الخدمات', 'أدر الخدمات التي تعرضها على الموقع.'],
+    visibility: ['مراجعة الظهور', 'راجع حالة البرامج والخدمات وغيّر ظهورها في نسخة الموقع المحلية.'],
+    'site-preview': ['معاينة الموقع', 'افتح القسم الذي تريد مراجعته في الموقع.'],
     settings: ['إعدادات التواصل', 'حدّث بيانات التواصل التي تظهر على الموقع.'],
     backup: ['النسخ الاحتياطي', 'احتفظ بنسخة من محتوى الموقع أو استعد نسخة محفوظة.']
   };
@@ -88,6 +90,8 @@
       ).join('') || '<p class="empty">لا توجد برامج بعد.</p>';
     }
 
+    if (view === 'visibility') renderVisibility();
+
     if (view === 'backup') {
       $('#backupSummary').textContent = `تشمل النسخة ${data.programs.length.toLocaleString('ar')} من البرامج و${data.services.length.toLocaleString('ar')} من الخدمات وبيانات التواصل.`;
     }
@@ -122,6 +126,47 @@
         </li>`).join('');
       catalog.empty.hidden = items.length > 0;
     }
+  }
+
+  function renderVisibility() {
+    const filter = $('#visibilityFilter').value;
+    const rows = ['programs', 'services'].flatMap(type =>
+      data[type].filter(item => filter === 'all' || item.published === (filter === 'visible'))
+        .map(item => ({type, item}))
+    );
+    $('#visibilityCount').textContent = rows.length
+      ? `العناصر المعروضة: ${rows.length.toLocaleString('ar')}`
+      : 'لا توجد عناصر بهذه الحالة.';
+    $('#visibilityItems').innerHTML = rows.map(({type, item}) => {
+      const action = item.published ? 'إخفاء' : 'إظهار';
+      return `<li class="item">
+        <div class="item-description"><strong>${escape(item.title)}</strong><small>${pages[type][0]}</small></div>
+        ${badge(item)}
+        <button type="button" class="row-action" data-type="${type}" data-id="${escape(item.id)}"
+          aria-label="${action} ${escape(item.title)}">${action}</button>
+      </li>`;
+    }).join('');
+  }
+
+  $('#visibilityFilter').addEventListener('change', renderVisibility);
+  $('#visibilityItems').addEventListener('click', event => {
+    const button = event.target.closest('button[data-id]');
+    if (!button) return;
+    const {type, id} = button.dataset;
+    if (!toggleVisibility(type, id)) return;
+    renderVisibility();
+    const replacement = [...$('#visibilityItems').querySelectorAll('button')].find(
+      control => control.dataset.type === type && control.dataset.id === id
+    );
+    (replacement || $('#visibilityFilter')).focus();
+  });
+
+  function toggleVisibility(type, id) {
+    const next = structuredClone(data);
+    const item = next[type].find(entry => entry.id === id);
+    if (!item) return false;
+    item.published = !item.published;
+    return save(next);
   }
 
   function previewSettings() {
@@ -223,10 +268,13 @@
     const item=data[view].find(x=>x.id===button.dataset.id);if(!item)return;
     if(button.dataset.action==='edit'){edit(item);return;}
     if(button.dataset.action==='delete'&&!confirm('حذف «'+item.title+'»؟ لا يمكن التراجع عن الحذف.'))return;
-    const next=structuredClone(data);
-    if(button.dataset.action==='delete')next[view]=next[view].filter(x=>x.id!==item.id);
-    else next[view].find(x=>x.id===item.id).published=!item.published;
-    if(save(next))render();
+    if (button.dataset.action === 'toggle') {
+      if (toggleVisibility(view, item.id)) render();
+      return;
+    }
+    const next = structuredClone(data);
+    next[view] = next[view].filter(entry => entry.id !== item.id);
+    if (save(next)) render();
   }
   $('#settingsForm').addEventListener('submit',event=>{event.preventDefault();const next=structuredClone(data);next.settings=Object.fromEntries(new FormData(event.currentTarget));for(const k in next.settings)next.settings[k]=next.settings[k].trim();save(next);});
   $('#exportData').addEventListener('click',()=>{
