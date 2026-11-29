@@ -14,13 +14,13 @@
   <header class="topbar">
     <div class="topbar-group">
       <button class="menu-toggle" type="button" aria-controls="dashboardSidebar" aria-expanded="false" aria-label="فتح القائمة">
-        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        <span class="menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <span class="breadcrumb">لوحة التحكم <span aria-hidden="true">/</span> <strong id="breadcrumb">نظرة عامة</strong></span>
     </div>
-    <div class="topbar-group">
+    <div class="topbar-group" id="headerActions">
       <button class="theme-toggle" type="button" aria-label="المظهر الداكن" aria-pressed="false">
-        <span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-label">المظهر</span>
+        <span class="theme-switch" aria-hidden="true"><span></span></span><span class="theme-label">المظهر الداكن</span>
       </button>
       <a class="button secondary site-link" href="../index.html">عرض الموقع <span aria-hidden="true">↗</span></a>
     </div>
@@ -49,21 +49,38 @@
           <div><h2>إدارة محتوى مدار تك</h2><p>أضف البرامج والخدمات وحدد ما يظهر للزوار.</p><a class="button" href="#programs">إدارة البرامج <span aria-hidden="true">←</span></a></div>
         </article>
         <div class="stats" id="stats"></div>
-        <article class="panel">
-          <div class="panel-heading"><h2>البرامج الحالية</h2><a class="text-button" href="#programs">عرض الكل ←</a></div>
-          <div id="recent"></div>
-        </article>
+        <div class="overview-panels">
+          <article class="panel">
+            <div class="panel-heading"><h2>ظهور المحتوى</h2></div>
+            <div id="visibilitySummary"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><h2>البرامج الحالية</h2><a class="text-button" href="#programs">عرض الكل ←</a></div>
+            <div id="recent"></div>
+          </article>
+        </div>
       </section>
       <section id="programs" class="view catalog" aria-labelledby="pageTitle" hidden></section>
       <section id="services" class="view catalog" aria-labelledby="pageTitle" hidden></section>
-      <section id="settings" class="view" aria-labelledby="pageTitle" hidden>
+      <section id="settings" class="view settings-layout" aria-labelledby="pageTitle" hidden>
         <article class="panel"><h2>بيانات التواصل</h2>
           <form id="settingsForm" class="form-grid"><label>البريد الإلكتروني<input name="email" type="email" required maxlength="200" dir="ltr"></label><label>اسم المستخدم على إنستغرام<input name="instagram" required pattern="[a-zA-Z0-9._]{1,30}" maxlength="30" dir="ltr"></label><label class="full">العنوان<input name="address" required maxlength="500"></label><label>رقم واتساب<input name="whatsapp" type="tel" pattern="[1-9][0-9]{6,14}" placeholder="970…" dir="ltr"><small>مع رمز الدولة، دون + أو مسافات. اتركه فارغًا لتعطيل الإرسال.</small></label><div class="full"><button class="button" type="submit">حفظ التغييرات</button></div></form>
+        </article>
+        <article class="panel contact-preview">
+          <h2>معاينة بيانات التواصل</h2>
+          <p>تتحدث المعاينة أثناء الكتابة. اضغط «حفظ التغييرات» لتحديث الموقع.</p>
+          <dl>
+            <div><dt>البريد الإلكتروني</dt><dd data-preview="email" dir="auto"></dd></div>
+            <div><dt>إنستغرام</dt><dd data-preview="instagram" dir="auto"></dd></div>
+            <div><dt>العنوان</dt><dd data-preview="address" dir="auto"></dd></div>
+            <div><dt>واتساب</dt><dd data-preview="whatsapp" dir="auto"></dd></div>
+          </dl>
         </article>
       </section>
       <section id="backup" class="view" aria-labelledby="pageTitle" hidden>
         <article class="panel backup">
           <h2>نسخة من المحتوى</h2>
+          <p id="backupSummary"></p>
           <p>يستبدل الاستيراد المحتوى المحفوظ في هذا المتصفح بعد التأكيد.</p>
           <div class="actions">
             <button id="exportData" class="button secondary" type="button">↓ تصدير JSON</button>
@@ -81,12 +98,15 @@
       <div class="filters">
         <label>بحث <input class="search" type="search" placeholder="ابحث بالاسم أو الوصف…"></label>
         <label>الحالة <select class="filter"><option value="all">كل الحالات</option><option value="published">ظاهر</option><option value="draft">مخفي</option></select></label>
+        <label class="category-field">التصنيف <select class="category"></select></label>
+        <label>الترتيب <select class="sort"><option value="site">ترتيب العرض في الموقع</option><option value="title">حسب العنوان</option></select></label>
       </div>
+      <p class="catalog-summary" aria-live="polite"></p>
       <ul class="items"></ul>
       <p class="empty" hidden>لا توجد عناصر مطابقة. أضف محتوى جديدًا أو غيّر البحث.</p>
     </article>
   </template>
-  <dialog id="editor" aria-labelledby="editorTitle"><form id="itemForm"><div class="panel-heading"><h2 id="editorTitle">إضافة عنصر</h2><button type="button" class="icon-button" id="closeEditor" aria-label="إغلاق">×</button></div><input name="id" type="hidden"><label>العنوان<input name="title" required maxlength="120"></label><label id="categoryLabel">التصنيف / الرمز<input name="category" required maxlength="80"></label><label>الوصف<textarea name="description" required maxlength="2000" rows="4"></textarea></label><label class="checkbox"><input name="published" type="checkbox" checked> إظهار في الموقع</label><div class="actions"><button class="button" type="submit">حفظ العنصر</button><button class="button secondary" id="cancelEditor" type="button">إلغاء</button></div></form></dialog>
+  <dialog id="editor" aria-labelledby="editorTitle"><form id="itemForm"><div class="panel-heading"><h2 id="editorTitle">إضافة عنصر</h2><button type="button" class="icon-button" id="closeEditor" aria-label="إغلاق">×</button></div><input name="id" type="hidden"><label>العنوان<input name="title" required maxlength="120"></label><label id="categoryLabel">التصنيف<input name="category" required maxlength="80"></label><label>الوصف<textarea name="description" required maxlength="2000" rows="4"></textarea></label><label class="checkbox"><input name="published" type="checkbox" checked> إظهار في الموقع</label><p id="editorFeedback" role="alert"></p><div class="actions"><button class="button" type="submit">حفظ العنصر</button><button class="button secondary" id="cancelEditor" type="button">إلغاء</button></div></form></dialog>
 
 </body>
 </html>

@@ -12,6 +12,7 @@
     sidebar.hidden = !open;
     backdrop.hidden = !open || !mobile.matches;
     workspace.inert = open && mobile.matches;
+    $('#headerActions').inert = workspace.inert;
     document.body.classList.toggle('menu-open', open);
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
@@ -26,6 +27,17 @@
   });
   backdrop.addEventListener('click', () => setMenuOpen(false));
   document.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && workspace.inert) {
+      const links = sidebar.querySelectorAll('a');
+      const lastLink = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === menuButton) {
+        event.preventDefault();
+        lastLink.focus();
+      } else if (!event.shiftKey && document.activeElement === lastLink) {
+        event.preventDefault();
+        menuButton.focus();
+      }
+    }
     if (event.key === 'Escape' && !sidebar.hidden && !$('#editor').open &&
         (mobile.matches || sidebar.contains(event.target) || event.target === menuButton)) {
       setMenuOpen(false);
@@ -62,19 +74,42 @@
       ];
       $('#stats').innerHTML = stats.map(([label, count]) =>
         `<article class="stat"><small>${label}</small><strong>${count.toLocaleString('ar')}</strong></article>`).join('');
+      $('#visibilitySummary').innerHTML = ['programs', 'services'].map(type => {
+        const total = data[type].length;
+        const visible = data[type].filter(item => item.published).length;
+        return `<div class="visibility-row">
+          <a class="text-button" href="#${type}">${pages[type][0]}</a>
+          <meter min="0" max="${Math.max(1, total)}" value="${visible}" aria-label="${pages[type][0]} الظاهرة"></meter>
+          <small>${visible.toLocaleString('ar')} ظاهر · ${(total - visible).toLocaleString('ar')} مخفي</small>
+        </div>`;
+      }).join('');
       $('#recent').innerHTML = data.programs.slice(0, 4).map(item =>
         `<div class="recent-row"><div><strong>${escape(item.title)}</strong><small>${escape(item.category)}</small></div>${badge(item)}</div>`
       ).join('') || '<p class="empty">لا توجد برامج بعد.</p>';
+    }
+
+    if (view === 'backup') {
+      $('#backupSummary').textContent = `تشمل النسخة ${data.programs.length.toLocaleString('ar')} من البرامج و${data.services.length.toLocaleString('ar')} من الخدمات وبيانات التواصل.`;
     }
 
     const catalog = catalogs[view];
     if (catalog) {
       const query = catalog.search.value.trim().toLowerCase();
       const filter = catalog.filter.value;
-      const items = data[view].filter(item =>
+      const collection = data[view];
+      const previousCategory = catalog.category.value;
+      if (view === 'programs') {
+        const categories = [...new Set(collection.map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+        catalog.category.replaceChildren(new Option('كل التصنيفات', ''), ...categories.map(value => new Option(value, value)));
+        catalog.category.value = categories.includes(previousCategory) ? previousCategory : '';
+      }
+      const items = collection.filter(item =>
         `${item.title} ${item.description} ${item.category}`.toLowerCase().includes(query) &&
-        (filter === 'all' || item.published === (filter === 'published'))
+        (filter === 'all' || item.published === (filter === 'published')) &&
+        (!catalog.category.value || item.category === catalog.category.value)
       );
+      if (catalog.sort.value === 'title') items.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+      catalog.summary.textContent = `عرض ${items.length.toLocaleString('ar')} من ${collection.length.toLocaleString('ar')}`;
       catalog.items.innerHTML = items.map(item => `
         <li class="item">
           <div class="item-description"><strong>${escape(item.title)}</strong><small>${escape(item.category)}</small><small>${escape(item.description)}</small></div>
@@ -89,10 +124,21 @@
     }
   }
 
+  function previewSettings() {
+    const values = new FormData($('#settingsForm'));
+    document.querySelectorAll('[data-preview]').forEach(field => {
+      field.textContent = values.get(field.dataset.preview).trim() ||
+        (field.dataset.preview === 'whatsapp' ? 'غير مفعّل' : '—');
+    });
+  }
+
+  $('#settingsForm').addEventListener('input', previewSettings);
+
   function loadSettings() {
     for (const [name, value] of Object.entries(data.settings)) {
-      $('#settingsForm').elements[name].value = value;
+      if ($('#settingsForm').elements[name]) $('#settingsForm').elements[name].value = value;
     }
+    previewSettings();
   }
 
   function navigate(focusHeading = false) {
@@ -127,10 +173,14 @@
     find('.list-title').textContent = name === 'programs' ? 'قائمة البرامج' : 'قائمة الخدمات';
     find('.add-item').textContent = '+ ' + addLabel;
     find('.add-item').addEventListener('click', () => edit());
-    const catalog = {search: find('.search'), filter: find('.filter'), items: find('.items'), empty: find('.empty')};
+    find('.category-field').hidden = name !== 'programs';
+    const catalog = {
+      search: find('.search'), filter: find('.filter'), category: find('.category'), sort: find('.sort'),
+      summary: find('.catalog-summary'), items: find('.items'), empty: find('.empty')
+    };
     catalogs[name] = catalog;
     catalog.search.addEventListener('input', render);
-    catalog.filter.addEventListener('change', render);
+    for (const control of [catalog.filter, catalog.category, catalog.sort]) control.addEventListener('change', render);
     catalog.items.addEventListener('click', changeItem);
   }
 
@@ -146,10 +196,13 @@
   });
 
   function edit(item){
+    $('#editorFeedback').textContent = '';
     const form=$('#itemForm');form.reset();form.elements.id.value=item?.id||'';
     for(const name of ['title','category','description'])form.elements[name].value=item?.[name]||'';
     form.elements.published.checked=item?.published??true;
-    $('#editorTitle').textContent=item?'تعديل العنصر':'إضافة '+(view==='programs'?'برنامج تدريبي':'خدمة');
+    const kind = view === 'programs' ? 'برنامج تدريبي' : 'خدمة';
+    $('#categoryLabel').firstChild.textContent = view === 'programs' ? 'التصنيف' : 'رمز الخدمة';
+    $('#editorTitle').textContent = (item ? 'تعديل ' : 'إضافة ') + kind;
     $('#editor').showModal();form.elements.title.focus();
   }
   for(const selector of ['#closeEditor','#cancelEditor'])$(selector).addEventListener('click',()=>$('#editor').close());
@@ -158,8 +211,12 @@
     const item={id:form.elements.id.value||crypto.randomUUID(),title:form.elements.title.value.trim(),category:form.elements.category.value.trim(),description:form.elements.description.value.trim(),published:form.elements.published.checked};
     const next=structuredClone(data),index=next[view].findIndex(x=>x.id===item.id);
     if(index<0)next[view].push(item);else next[view][index]=item;
-    if(save(next)){$('#editor').close();render();}
-    else {$('#editor').close();}
+    if (save(next)) {
+      $('#editor').close();
+      render();
+    } else {
+      $('#editorFeedback').textContent = $('#feedback').textContent;
+    }
   });
   function changeItem(event) {
     const button=event.target.closest('[data-action]');if(!button)return;
@@ -177,7 +234,7 @@
   });
   $('#importData').addEventListener('change',async event=>{
     const file=event.target.files[0];if(!file)return;
-    try{if(file.size>1000000)throw Error('الملف كبير جدًا');const next=MadarData.validate(JSON.parse(await file.text()));if(confirm('استبدال المحتوى المحلي بالملف المختار؟')&&save(next)){render();feedback('تم استيراد المحتوى بنجاح.');}}
+    try{if(file.size>1000000)throw Error('الملف كبير جدًا');const next=MadarData.validate(JSON.parse(await file.text()));if(confirm(`استيراد ${next.programs.length} من البرامج و${next.services.length} من الخدمات وبيانات التواصل؟ سيحل الملف محل المحتوى المحلي.`)&&save(next)){render();feedback('تم استيراد المحتوى بنجاح.');}}
     catch(e){feedback('تعذر الاستيراد: '+e.message,true);}finally{event.target.value='';}
   });
   window.addEventListener('storage',event=>{if(event.key===MadarData.key){data=MadarData.read();if(view==='settings')loadSettings();render();feedback('تم تحديث المحتوى من نافذة أخرى.');}});
