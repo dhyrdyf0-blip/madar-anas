@@ -24,7 +24,7 @@ function madar_setup_input(string $prompt, string $default = ''): string
 function madar_setup_config(): array
 {
     $config = require __DIR__ . '/config.example.php';
-    $config['name'] = trim(madar_setup_input('Database name [madar]', 'madar'));
+    $config['name'] = trim(madar_setup_input("Database name [{$config['name']}]", $config['name']));
     $port = madar_setup_input('MySQL port [3306]', '3306');
     $config['port'] = filter_var($port, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
     if ($config['port'] === false) {
@@ -33,57 +33,6 @@ function madar_setup_config(): array
     $config['user'] = trim(madar_setup_input('MySQL username [root]', 'root'));
     $config['password'] = madar_setup_input('MySQL password [leave blank if empty]');
     return $config;
-}
-
-function madar_setup_connect(array $config): PDO
-{
-    $name = $config['name'];
-    if (!is_string($name) || preg_match('/\A[a-zA-Z0-9_]{1,64}\z/', $name) !== 1) {
-        throw new InvalidArgumentException('Use only letters, numbers, or underscores in the database name.');
-    }
-    try {
-        return madar_database($config);
-    } catch (PDOException $error) {
-        if ((int) ($error->errorInfo[1] ?? 0) !== 1049) {
-            throw $error;
-        }
-        madar_database($config, false)->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4");
-        return madar_database($config);
-    }
-}
-
-function madar_setup_schema(PDO $db): bool
-{
-    $tables = $db->query("SELECT TABLE_NAME FROM information_schema.TABLES
-        WHERE TABLE_SCHEMA = DATABASE()
-        AND TABLE_TYPE = 'BASE TABLE'
-        AND TABLE_NAME IN ('content', 'contact_settings', 'madar_schema', 'users')")->fetchAll(PDO::FETCH_COLUMN);
-    if (in_array('madar_schema', $tables, true)) {
-        $version = $db->query('SELECT version FROM madar_schema WHERE id = 1')->fetchColumn();
-        if ($version !== false && (int) $version > 1) {
-            throw new RuntimeException('The database schema is newer than this copy of Madar.');
-        }
-        if ((int) $version === 1) {
-            if (!in_array('content', $tables, true) || !in_array('contact_settings', $tables, true)) {
-                throw new RuntimeException('An existing content table is missing. Restore it from a backup.');
-            }
-            if (in_array('users', $tables, true)) {
-                return false;
-            }
-        }
-    }
-
-    $sql = file_get_contents(__DIR__ . '/schema.sql');
-    if ($sql === false) {
-        throw new RuntimeException('Could not read database/schema.sql.');
-    }
-    // The bundled SQL file places each statement terminator at the end of a line.
-    foreach (preg_split('/;[ \t]*(?:\r?\n|$)/', $sql) as $statement) {
-        if (trim($statement) !== '') {
-            $db->exec($statement);
-        }
-    }
-    return true;
 }
 
 function madar_setup_accounts(PDO $db): int
@@ -146,13 +95,8 @@ try {
     $path = madar_config_path();
     $newConfig = !is_file($path);
     $config = $newConfig ? madar_setup_config() : madar_config();
-    $db = madar_setup_connect($config);
-    $lock = $db->prepare('SELECT GET_LOCK(?, 10)');
-    $lock->execute([hash('sha256', 'madar-setup:' . strtolower($config['name']))]);
-    if ((int) $lock->fetchColumn() !== 1) {
-        throw new RuntimeException('Another setup is in progress. Try again after it finishes.');
-    }
-    $schemaChanged = madar_setup_schema($db);
+    $db = madar_connect_or_create($config);
+    $schemaChanged = madar_ensure_schema($db, $config['name']);
     $accountsCreated = madar_setup_accounts($db);
     if ($newConfig) {
         madar_setup_save_config($config, $path);

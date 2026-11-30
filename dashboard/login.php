@@ -16,9 +16,9 @@ try {
     }
     $ready = $db->query("SELECT 1 FROM users WHERE role = 'admin' AND active = 1 LIMIT 1")->fetchColumn() !== false;
     if (!$ready) {
-        throw new RuntimeException('No active administrator has been set up.');
-    }
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        http_response_code(503);
+        $error = 'القاعدة جاهزة. شغّل database/setup.php مرة واحدة لإنشاء حسابَي الدخول.';
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = $_POST['username'] ?? null;
         $password = $_POST['password'] ?? null;
         if (madar_valid_csrf($_POST['csrf'] ?? null) && is_string($username) && is_string($password)
