@@ -7,9 +7,9 @@
 :root {
   --navy: #0B1F3A;
   --white: #FFFFFF;
-  --yellow: #FFD447;
-  --yellow-hover: #FFE478;
-  --yellow-soft: #FFF3C4;
+  --yellow: #FFDF66;
+  --yellow-hover: #FFE991;
+  --yellow-soft: #FFF5CD;
   --paper: #F5F7FA;
   --surface: var(--white);
   --surface-subtle: #EEF2F7;

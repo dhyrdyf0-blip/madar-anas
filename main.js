@@ -6,16 +6,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const nav = document.getElementById('mainNav');
   const menuButton = document.querySelector('[aria-controls="mainNav"]');
-  const mobile = window.matchMedia('(width < 992px)');
+  const mobile = window.matchMedia('(max-width: 991.98px)');
+  const backdrop = document.querySelector('.nav-backdrop');
 
   function setMenuOpen(open) {
     nav.classList.toggle('is-open', open);
+    backdrop.hidden = !open;
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
   }
 
   menuButton.addEventListener('click', () => {
     setMenuOpen(!nav.classList.contains('is-open'));
+  });
+  backdrop.addEventListener('click', () => {
+    setMenuOpen(false);
+    menuButton.focus({ preventScroll: true });
   });
   nav.addEventListener('click', (event) => {
     if (mobile.matches && event.target.closest('a')) {

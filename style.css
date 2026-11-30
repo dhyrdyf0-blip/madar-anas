@@ -8,7 +8,7 @@ a { text-decoration: none; }
 .site-header .navbar { display: flex; flex-wrap: wrap; align-items: center; min-height: 82px; margin-inline: auto; padding: 8px 16px; }
 .site-header .navbar-collapse { display: flex; flex: 1; align-items: center; }
 .site-header .navbar-nav { display: flex; flex-direction: row; margin: 0 auto; padding: 0; list-style: none; }
-.site-header .menu-toggle { display: none; }
+.site-header .menu-toggle, .site-header .nav-backdrop { display: none; }
 .site-header :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .site-header .nav-link { display: block; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 1.35rem; font-weight: 900; letter-spacing: -.7px; }
@@ -132,8 +132,35 @@ a { text-decoration: none; }
 
 @media (max-width: 991.98px) {
   .site-header .menu-toggle { display: grid; }
-  .site-header .navbar-collapse { display: none; flex: 0 0 100%; padding: 10px 0 16px; border-top: 1px solid var(--line); }
+  .site-header .navbar { position: static; }
+  .site-header .menu-toggle[aria-expanded="true"] span { transform: none; opacity: 1; }
+  .site-header .menu-toggle[aria-expanded="true"] { background: var(--yellow-hover); }
+  .site-header .nav-backdrop:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 100% calc(-1 * var(--page-gutter)) auto;
+    height: 100dvh;
+    background: #08192a99;
+  }
+  .site-header .navbar-collapse {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    inset: 100% calc(-1 * var(--page-gutter)) auto auto;
+    width: min(300px, 85vw);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0 0 0 14px;
+    box-shadow: 0 12px 28px #08192a40;
+  }
   .site-header .navbar-collapse.is-open { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header .navbar-collapse.is-open { animation: slide-site-nav .2s ease-out; }
+  }
   .site-header .navbar-nav { flex-direction: column; }
   .site-header .nav-link:hover, .site-header .nav-link.active { background: var(--hover); border-radius: 7px; }
   .navbar-nav { gap: 0; }
@@ -249,4 +276,9 @@ h1,h2,h3,.brand,.btn,.nav-link,.section-title,.program-info h3 { font-family: va
 @media (max-width: 380px) {
   .site-header .navbar-brand { margin: 0; }
   .site-header .navbar { padding-inline: 8px; }
+}
+
+@keyframes slide-site-nav {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
