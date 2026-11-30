@@ -6,12 +6,17 @@ require_once __DIR__ . '/../database/bootstrap.php';
 require_once __DIR__ . '/../database/auth.php';
 
 $error = '';
+$ready = false;
 try {
     madar_start_session();
     $db = madar_database(madar_config());
     if (madar_current_user($db) !== null) {
         header('Location: admin.php');
         exit;
+    }
+    $ready = $db->query("SELECT 1 FROM users WHERE role = 'admin' AND active = 1 LIMIT 1")->fetchColumn() !== false;
+    if (!$ready) {
+        throw new RuntimeException('No active administrator has been set up.');
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = $_POST['username'] ?? null;
@@ -27,7 +32,7 @@ try {
 } catch (Throwable $exception) {
     error_log($exception->getMessage());
     http_response_code(503);
-    $error = 'تعذّر تشغيل تسجيل الدخول. تحقّق من إعدادات الاتصال واستيراد مخطط القاعدة.';
+    $error = 'تعذّر تشغيل تسجيل الدخول. شغّل database/setup.php من طرفية المشروع لإكمال الإعداد أو تشخيص الاتصال.';
 }
 ?>
 <!doctype html>
@@ -46,7 +51,7 @@ try {
     <h1>تسجيل الدخول</h1>
     <p>ادخل إلى لوحة إدارة الموقع.</p>
     <?php if ($error !== ''): ?><p class="login-error" role="alert"><?= madar_html($error) ?></p><?php endif; ?>
-    <?php if (session_status() === PHP_SESSION_ACTIVE): ?>
+    <?php if ($ready): ?>
       <form method="post">
         <input type="hidden" name="csrf" value="<?= madar_html(madar_csrf()) ?>">
         <label>اسم المستخدم<input name="username" autocomplete="username" dir="ltr" required maxlength="32"></label>

@@ -6,29 +6,24 @@
 
 1. ضع مجلد المشروع الحالي داخل `C:\xampp\htdocs` باسم `madar-anas`، أو احتفظ باسم مجلدك الحالي واستعمله في الرابط.
 2. من لوحة XAMPP شغّل **Apache** و**MySQL**. يتطلب المشروع PHP 8.1 فأحدث مع إضافة `pdo_mysql`. يعمل أيضًا مع MariaDB المرفقة مع XAMPP.
-3. افتح `http://localhost/phpmyadmin/` وأنشئ قاعدة باسم `madar` بترميز `utf8mb4`. حدّد القاعدة من القائمة الجانبية، ثم اختر **استيراد** وارفع [database/schema.sql](database/schema.sql). ينشئ الملف الجداول ويضيف 3 برامج و4 خدمات وإعدادات التواصل الافتراضية. إعادة استيراده بعد نجاح التهيئة تحافظ على المحتوى الموجود.
-4. انسخ `database/config.example.php` إلى `database/config.local.php`. اضبط `user` و`password` على بيانات حساب MySQL المخصّص للمشروع. حساب تطبيق PHP يحتاج إلى صلاحيات `SELECT` و`INSERT` و`UPDATE` و`DELETE` على قاعدة `madar`. نفّذ استيراد المخطط في phpMyAdmin بحساب لديه صلاحية إنشاء الجداول.
-5. أنشئ الحسابين الأوليين كما هو موضح أدناه.
-6. افتح `http://localhost/madar-anas/` للموقع و`http://localhost/madar-anas/dashboard/admin.php` للوحة التحكم. ستظهر صفحة تسجيل الدخول. يمكن فتح `http://localhost/madar-anas/content.php` للتأكد من أن PHP يقرأ المحتوى من القاعدة.
-
-إذا غيّرت منفذ MySQL، عدّل `port` في ملف التهيئة. إذا كان Apache على منفذ مختلف، أضف منفذه إلى رابط المتصفح. للإبقاء على الحماية عند استخدام إعداد Apache مخصص، فعّل قراءة ملفات `.htaccess` في مجلد المشروع. يمكن وضع ملف التهيئة خارج مجلد Apache وتحديد مساره عبر `MADAR_CONFIG`. عند النشر خارج جهازك استخدم HTTPS، واضبط `origin` على أصل الموقع الخارجي إذا كنت تستخدم وكيلاً عكسيًا، واضبط `ssl_ca` لاتصال MySQL البعيد.
-
-## إنشاء حسابَي الدخول
-
-في المشروع الموجود داخل XAMPP، استورد النسخة الحالية من `database/schema.sql` من جديد لإضافة جدول المستخدمين. احتفظ بملف `database/config.local.php` الحالي واتصال MySQL. إعدادا `admin_user` و`admin_password` القديمان لم يعودا مطلوبين.
-
-في PowerShell، أدخل كلمة المرور لكل حساب عندما تظهر لك المطالبة. تُنشأ الحسابات الناقصة فقط، وتُحفظ كلمات المرور مجزّأة في MySQL.
+3. من PowerShell شغّل أداة الإعداد مرة واحدة:
 
 ```powershell
 Set-Location 'C:\xampp\htdocs\madar-anas'
-$admin = Read-Host 'Password for admin' -AsSecureString
-$editor = Read-Host 'Password for editor' -AsSecureString
-@(
-    [System.Net.NetworkCredential]::new('', $admin).Password
-    [System.Net.NetworkCredential]::new('', $editor).Password
-) | & 'C:\xampp\php\php.exe' 'database\create-accounts.php'
-Remove-Variable admin, editor
+& 'C:\xampp\php\php.exe' 'database\setup.php'
 ```
+
+إذا لم يكن `database/config.local.php` موجودًا، ستطلب الأداة اسم القاعدة ومنفذ MySQL واسم المستخدم وكلمة المرور، ثم تحفظ الإعدادات. الأسماء الافتراضية هي القاعدة `madar` والحساب `root` والمنفذ `3306`. اترك كلمة مرور MySQL فارغة فقط إذا كان حسابك المحلي يعمل بدونها.
+
+تُنشئ الأداة القاعدة عند غيابها إذا كان حساب MySQL يملك الصلاحية، وتطبّق المخطط عند الحاجة فقط. ثم تطلب كلمة مرور كل حساب ناقص من `admin` و`editor` وتحفظها مجزّأة في MySQL. إذا كانت القاعدة والجداول والحسابات جاهزة، تظهر رسالة `Already configured. No changes were made.` دون إعادة التهيئة أو تغيير كلمات المرور.
+
+4. افتح `http://localhost/madar-anas/` للموقع و`http://localhost/madar-anas/dashboard/login.php` للوحة التحكم. يمكن فتح `http://localhost/madar-anas/content.php` للتأكد من أن PHP يقرأ المحتوى من القاعدة.
+
+إذا أظهرت الأداة خطأ اتصال وكان ملف الإعدادات موجودًا، صحّح بيانات `database/config.local.php` وأعد المحاولة. يمكنك أيضًا استيراد [database/schema.sql](database/schema.sql) من phpMyAdmin بحساب لديه صلاحية إنشاء الجداول، ثم تشغيل `setup.php` لإنشاء الحسابات الناقصة.
+
+إذا كان Apache على منفذ مختلف، أضف منفذه إلى رابط المتصفح. للإبقاء على الحماية عند استخدام إعداد Apache مخصص، فعّل قراءة ملفات `.htaccess` في مجلد المشروع. يمكن وضع ملف التهيئة خارج مجلد Apache وتحديد مساره عبر `MADAR_CONFIG`. في أنظمة Unix شغّل الإعداد بحساب يستطيع Apache قراءة ملفه، أو اضبط صلاحية الملف لحساب Apache فقط. عند النشر خارج جهازك استخدم HTTPS، واضبط `origin` على أصل الموقع الخارجي إذا كنت تستخدم وكيلاً عكسيًا، واضبط `ssl_ca` لاتصال MySQL البعيد.
+
+## الصلاحيات
 
 - **مدير** يدير المستخدمين، ويحدد صلاحياتهم، ويعطّل الحسابات أو يعيد تعيين كلمات المرور. كما يمكنه تعديل المحتوى وحذفه واستيراد النسخ الاحتياطية وتصديرها.
 - **محرر** يضيف البرامج والخدمات ويعدّلها ويغيّر ظهورها ويحدّث بيانات التواصل. الحذف وإدارة الحسابات متاحان للمدير.
