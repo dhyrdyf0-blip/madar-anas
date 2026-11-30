@@ -45,7 +45,10 @@
     save(data, revision) {
       return request('dashboard/content.php', {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        },
         body: JSON.stringify({data: validate(data), revision})
       });
     }

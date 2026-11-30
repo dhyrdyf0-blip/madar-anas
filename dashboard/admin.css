@@ -258,3 +258,26 @@ button.menu-toggle .menu-lines:first-child {
 }
 .preview-links a:hover { background: var(--surface-subtle); }
 .preview-links span { color: var(--text-muted); font-size: .875rem; }
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.login-card {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 16px;
+}
+.login-card form { display: grid; gap: 14px; }
+.login-error { padding: 10px 12px; border-radius: 9px; background: var(--danger-surface); color: var(--danger); }
+.accounts-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 14px;
+}
+.account-row { padding-top: 14px; border-top: 1px solid var(--line); }
+.account-row strong { align-self: center; overflow-wrap: anywhere; }

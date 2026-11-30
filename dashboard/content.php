@@ -4,19 +4,29 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../database/bootstrap.php';
 require_once __DIR__ . '/../database/content.php';
+require_once __DIR__ . '/../database/auth.php';
 
 try {
     $config = madar_config();
-    madar_require_admin($config);
+    madar_start_session();
+    $db = madar_database($config);
+    if (madar_current_user($db) === null) {
+        madar_json(401, ['message' => 'انتهت جلسة الدخول. افتح صفحة تسجيل الدخول مجددًا.']);
+        exit;
+    }
     $method = $_SERVER['REQUEST_METHOD'];
     if ($method === 'GET') {
-        $db = madar_database($config);
         madar_json(200, madar_transaction($db, static fn (PDO $db) => madar_snapshot(madar_read($db))));
         exit;
     }
     if ($method !== 'PUT') {
         header('Allow: GET, PUT');
         madar_json(405, ['message' => 'طريقة الطلب غير مدعومة.']);
+        exit;
+    }
+
+    if (!madar_valid_csrf($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+        madar_json(403, ['message' => 'أعد تحميل لوحة التحكم قبل الحفظ.']);
         exit;
     }
 
@@ -46,12 +56,14 @@ try {
         exit;
     }
 
-    $saved = madar_save(madar_database($config), $data, $revision);
+    $saved = madar_save($db, $data, $revision);
     if ($saved === null) {
         madar_json(409, ['message' => 'تغيّر المحتوى منذ فتح الصفحة. أعد التحميل قبل الحفظ.']);
         exit;
     }
     madar_json(200, $saved);
+} catch (DomainException $error) {
+    madar_json(403, ['message' => $error->getMessage()]);
 } catch (Throwable $error) {
     error_log($error->getMessage());
     madar_json(503, ['message' => 'خدمة المحتوى غير متاحة حاليًا.']);

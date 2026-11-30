@@ -20,24 +20,6 @@ function madar_json(int $status, array $data): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 
-function madar_require_admin(array $config): void
-{
-    $password = $config['admin_password'];
-    $username = $config['admin_user'];
-    if (strlen($password) < 16 || $username === '' || str_contains($username, ':')) {
-        throw new RuntimeException('Configure the administrator credentials.');
-    }
-    header('Cache-Control: no-store');
-    header('X-Frame-Options: DENY');
-    if (hash_equals($username, $_SERVER['PHP_AUTH_USER'] ?? '') &&
-        hash_equals($password, $_SERVER['PHP_AUTH_PW'] ?? '')) {
-        return;
-    }
-    header('WWW-Authenticate: Basic realm="Madar administration", charset="UTF-8"');
-    madar_json(401, ['message' => 'سجّل الدخول إلى لوحة التحكم.']);
-    exit;
-}
-
 function madar_database(array $config): PDO
 {
     $host = $config['host'];

@@ -7,10 +7,32 @@
 1. ضع مجلد المشروع الحالي داخل `C:\xampp\htdocs` باسم `madar-anas`، أو احتفظ باسم مجلدك الحالي واستعمله في الرابط.
 2. من لوحة XAMPP شغّل **Apache** و**MySQL**. يتطلب المشروع PHP 8.1 فأحدث مع إضافة `pdo_mysql`. يعمل أيضًا مع MariaDB المرفقة مع XAMPP.
 3. افتح `http://localhost/phpmyadmin/` وأنشئ قاعدة باسم `madar` بترميز `utf8mb4`. حدّد القاعدة من القائمة الجانبية، ثم اختر **استيراد** وارفع [database/schema.sql](database/schema.sql). ينشئ الملف الجداول ويضيف 3 برامج و4 خدمات وإعدادات التواصل الافتراضية. إعادة استيراده بعد نجاح التهيئة تحافظ على المحتوى الموجود.
-4. انسخ `database/config.example.php` إلى `database/config.local.php`. اضبط `user` و`password` على بيانات حساب MySQL المخصّص للمشروع، واضبط `admin_password` على كلمة مرور من 16 محرفًا على الأقل. اسم دخول اللوحة الافتراضي `admin`. حساب تطبيق PHP يحتاج إلى صلاحيات `SELECT` و`INSERT` و`UPDATE` و`DELETE` على قاعدة `madar`. نفّذ استيراد المخطط في phpMyAdmin بحساب لديه صلاحية إنشاء الجداول.
-5. افتح `http://localhost/madar-anas/` للموقع و`http://localhost/madar-anas/dashboard/admin.php` للوحة التحكم. يمكن فتح `http://localhost/madar-anas/content.php` للتأكد من أن PHP يقرأ المحتوى من القاعدة.
+4. انسخ `database/config.example.php` إلى `database/config.local.php`. اضبط `user` و`password` على بيانات حساب MySQL المخصّص للمشروع. حساب تطبيق PHP يحتاج إلى صلاحيات `SELECT` و`INSERT` و`UPDATE` و`DELETE` على قاعدة `madar`. نفّذ استيراد المخطط في phpMyAdmin بحساب لديه صلاحية إنشاء الجداول.
+5. أنشئ الحسابين الأوليين كما هو موضح أدناه.
+6. افتح `http://localhost/madar-anas/` للموقع و`http://localhost/madar-anas/dashboard/admin.php` للوحة التحكم. ستظهر صفحة تسجيل الدخول. يمكن فتح `http://localhost/madar-anas/content.php` للتأكد من أن PHP يقرأ المحتوى من القاعدة.
 
 إذا غيّرت منفذ MySQL، عدّل `port` في ملف التهيئة. إذا كان Apache على منفذ مختلف، أضف منفذه إلى رابط المتصفح. للإبقاء على الحماية عند استخدام إعداد Apache مخصص، فعّل قراءة ملفات `.htaccess` في مجلد المشروع. يمكن وضع ملف التهيئة خارج مجلد Apache وتحديد مساره عبر `MADAR_CONFIG`. عند النشر خارج جهازك استخدم HTTPS، واضبط `origin` على أصل الموقع الخارجي إذا كنت تستخدم وكيلاً عكسيًا، واضبط `ssl_ca` لاتصال MySQL البعيد.
+
+## إنشاء حسابَي الدخول
+
+في المشروع الموجود داخل XAMPP، استورد النسخة الحالية من `database/schema.sql` من جديد لإضافة جدول المستخدمين. احتفظ بملف `database/config.local.php` الحالي واتصال MySQL. إعدادا `admin_user` و`admin_password` القديمان لم يعودا مطلوبين.
+
+في PowerShell، أدخل كلمة المرور لكل حساب عندما تظهر لك المطالبة. تُنشأ الحسابات الناقصة فقط، وتُحفظ كلمات المرور مجزّأة في MySQL.
+
+```powershell
+Set-Location 'C:\xampp\htdocs\madar-anas'
+$admin = Read-Host 'Password for admin' -AsSecureString
+$editor = Read-Host 'Password for editor' -AsSecureString
+@(
+    [System.Net.NetworkCredential]::new('', $admin).Password
+    [System.Net.NetworkCredential]::new('', $editor).Password
+) | & 'C:\xampp\php\php.exe' 'database\create-accounts.php'
+Remove-Variable admin, editor
+```
+
+- **مدير** يدير المستخدمين، ويحدد صلاحياتهم، ويعطّل الحسابات أو يعيد تعيين كلمات المرور. كما يمكنه تعديل المحتوى وحذفه واستيراد النسخ الاحتياطية وتصديرها.
+- **محرر** يضيف البرامج والخدمات ويعدّلها ويغيّر ظهورها ويحدّث بيانات التواصل. الحذف وإدارة الحسابات متاحان للمدير.
+- من قائمة اللوحة، افتح **المستخدمون والصلاحيات** لتعديل الحسابات. يؤدي تغيير صلاحية حساب أو تعطيله أو تغيير كلمة مروره إلى إلغاء جلساته السابقة. استخدم كلمات مرور فريدة قبل إتاحة اللوحة للعموم.
 
 ## قاعدة البيانات
 
@@ -18,6 +40,7 @@
 | --- | --- |
 | `content` | البرامج والخدمات وحالة الظهور وترتيب العرض |
 | `contact_settings` | البريد الإلكتروني وإنستغرام والعنوان وواتساب |
+| `users` | حسابات اللوحة وصلاحياتها وتجزئات كلمات المرور |
 | `madar_schema` | إصدار المخطط وحالة التهيئة |
 
 إذا كانت لديك قاعدة MySQL من الإصدار السابق، وجّه إعدادات PHP إليها. لا يلزم نقل محتواها. ينشئ `schema.sql` الجداول للتركيب الجديد، ويمكن استعادة نسخة SQL كاملة في قاعدة فارغة عبر تبويب **استيراد** في phpMyAdmin. استخدم تبويب **تصدير** في phpMyAdmin لحفظ نسخة SQL، أو [سكربت النسخ](database/backup.sh) إذا كانت القاعدة تعمل داخل Docker. النسخ المحلية الموجودة في `database/backups/` وملف إعدادات الاتصال مستثناة من Git.

@@ -19,11 +19,11 @@
     function apply(next) {
       theme = next;
       root.dataset.theme = theme;
-      button.setAttribute('aria-pressed', String(theme === 'dark'));
+      button?.setAttribute('aria-pressed', String(theme === 'dark'));
     }
 
     apply(theme);
-    button.addEventListener('click', () => {
+    button?.addEventListener('click', () => {
       apply(theme === 'dark' ? 'light' : 'dark');
       try {
         localStorage.setItem(key, theme);

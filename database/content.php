@@ -100,8 +100,20 @@ function madar_save(PDO $db, array $data, string $revision): ?array
 {
     return madar_transaction($db, static function (PDO $db) use ($data, $revision): ?array {
         $db->query('SELECT version FROM madar_schema WHERE id = 1 FOR UPDATE')->fetchColumn();
-        if (madar_snapshot(madar_read($db, false, true))['revision'] !== $revision) {
+        $user = madar_current_user($db);
+        if ($user === null) {
+            throw new DomainException('انتهت جلسة الدخول.');
+        }
+        $current = madar_read($db, false, true);
+        if (madar_snapshot($current)['revision'] !== $revision) {
             return null;
+        }
+        if ($user['role'] !== 'admin') {
+            foreach (MADAR_KINDS as $kind) {
+                if (array_diff(array_column($current[$kind], 'id'), array_column($data[$kind], 'id'))) {
+                    throw new DomainException('حذف المحتوى متاح لمدير الموقع فقط.');
+                }
+            }
         }
         $db->exec('DELETE FROM content');
         $insert = $db->prepare(

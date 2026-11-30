@@ -24,6 +24,17 @@ CREATE TABLE IF NOT EXISTS madar_schema (
     version SMALLINT UNSIGNED NOT NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'editor') NOT NULL,
+    active TINYINT NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    auth_version INT UNSIGNED NOT NULL DEFAULT 1,
+    failed_attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    locked_until BIGINT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Seed a fresh database only. Importing again preserves existing content.
 START TRANSACTION;
 INSERT INTO madar_schema (id, version) VALUES (1, 0)

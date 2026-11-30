@@ -45,6 +45,7 @@
     }
   });
 
+  const isAdmin = Boolean($('#backup'));
   const pages = {
     overview: ['نظرة عامة', 'تابع محتوى الموقع من مكان واحد.'],
     programs: ['البرامج التدريبية', 'أضف برامج الموقع وعدّل محتواها وحالة ظهورها.'],
@@ -62,7 +63,7 @@
 
   function currentPage() {
     const route = location.hash.slice(1);
-    return Object.hasOwn(pages, route) ? route : 'overview';
+    return Object.hasOwn(pages, route) && (route !== 'backup' || isAdmin) ? route : 'overview';
   }
 
   const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +138,7 @@
           <div class="actions">
             <button class="row-action" data-action="edit" data-id="${escape(item.id)}">تعديل</button>
             <button class="row-action" data-action="toggle" data-id="${escape(item.id)}">${item.published ? 'إخفاء' : 'إظهار'}</button>
-            <button class="row-action danger" data-action="delete" data-id="${escape(item.id)}">حذف</button>
+            ${isAdmin ? `<button class="row-action danger" data-action="delete" data-id="${escape(item.id)}">حذف</button>` : ''}
           </div>
         </li>`).join('');
       catalog.empty.hidden = items.length > 0;
@@ -299,10 +300,10 @@
     if (await save(next)) render();
   }
   $('#settingsForm').addEventListener('submit',event=>{event.preventDefault();const next=structuredClone(data);next.settings=Object.fromEntries(new FormData(event.currentTarget));for(const k in next.settings)next.settings[k]=next.settings[k].trim();save(next);});
-  $('#exportData').addEventListener('click',()=>{
+  $('#exportData')?.addEventListener('click',()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='madar-content.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('تم تصدير نسخة من المحتوى.');
   });
-  $('#importData').addEventListener('change',async event=>{
+  $('#importData')?.addEventListener('change',async event=>{
     const file=event.target.files[0];if(!file)return;
     try{if(file.size>1000000)throw Error('الملف كبير جدًا');const next=MadarData.validate(JSON.parse(await file.text()));if(confirm(`استيراد ${next.programs.length} من البرامج و${next.services.length} من الخدمات وبيانات التواصل؟ سيحل الملف محل المحتوى في قاعدة البيانات.`) && await save(next)){if(view==='settings')loadSettings();render();feedback('تم استيراد المحتوى بنجاح.');}}
     catch(e){feedback('تعذر الاستيراد: '+e.message,true);}finally{event.target.value='';}

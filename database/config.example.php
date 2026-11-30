@@ -7,7 +7,5 @@ return [
     'user' => 'madar',
     'password' => '',
     'ssl_ca' => '',
-    'admin_user' => 'admin',
-    'admin_password' => '',
     'origin' => '',
 ];

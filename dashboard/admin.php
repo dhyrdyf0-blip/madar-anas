@@ -1,10 +1,17 @@
 <?php
 require_once __DIR__ . '/../database/bootstrap.php';
+require_once __DIR__ . '/../database/auth.php';
 try {
-    madar_require_admin(madar_config());
+    madar_start_session();
+    $user = madar_current_user(madar_database(madar_config()));
+    if ($user === null) {
+        header('Location: login.php');
+        exit;
+    }
+    $isAdmin = $user['role'] === 'admin';
 } catch (Throwable $error) {
     error_log($error->getMessage());
-    madar_json(503, ['message' => 'اضبط إعدادات PHP وقاعدة البيانات في ملف التهيئة.']);
+    madar_json(503, ['message' => 'تحقّق من إعدادات الاتصال واستيراد مخطط القاعدة.']);
     exit;
 }
 ?>
@@ -13,6 +20,7 @@ try {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= madar_html(madar_csrf()) ?>">
   <title>لوحة التحكم | مدار تك</title>
   <script src="../theme.js"></script>
   <link rel="stylesheet" href="../brand.css">
@@ -33,6 +41,10 @@ try {
         <span class="theme-switch" aria-hidden="true"><span></span></span><span class="theme-label">المظهر الداكن</span>
       </button>
       <a class="button secondary site-link" href="../index.html">عرض الموقع <span aria-hidden="true">↗</span></a>
+      <form method="post" action="logout.php">
+        <input type="hidden" name="csrf" value="<?= madar_html(madar_csrf()) ?>">
+        <button class="button secondary" type="submit">خروج</button>
+      </form>
     </div>
   </header>
   <div class="menu-backdrop" hidden></div>
@@ -45,9 +57,12 @@ try {
       <a href="#visibility" data-view="visibility"><span aria-hidden="true">◉</span>مراجعة الظهور</a>
       <a href="#site-preview" data-view="site-preview"><span aria-hidden="true">↗</span>معاينة الموقع</a>
       <a href="#settings" data-view="settings"><span aria-hidden="true">⚙</span>إعدادات التواصل</a>
+      <?php if ($isAdmin): ?>
+      <a href="users.php"><span aria-hidden="true">♙</span>المستخدمون والصلاحيات</a>
       <a href="#backup" data-view="backup"><span aria-hidden="true">⇅</span>النسخ الاحتياطي</a>
+      <?php endif; ?>
     </nav>
-    <p class="sidebar-note"><span aria-hidden="true"></span>حفظ مشترك في MySQL</p>
+    <p class="sidebar-note"><span aria-hidden="true"></span><bdi><?= madar_html($user['username']) ?></bdi> · <?= $isAdmin ? 'مدير' : 'محرر' ?></p>
   </aside>
   <main class="workspace" id="workspace">
     <div class="content">
@@ -115,6 +130,7 @@ try {
           </dl>
         </article>
       </section>
+      <?php if ($isAdmin): ?>
       <section id="backup" class="view" aria-labelledby="pageTitle" hidden>
         <article class="panel backup">
           <h2>نسخة من المحتوى</h2>
@@ -128,6 +144,7 @@ try {
           </div>
         </article>
       </section>
+      <?php endif; ?>
     </div>
   </main>
   <template id="catalogTemplate">
