@@ -41,7 +41,7 @@ node --check dashboard/admin.js
 يتطلب سكربت التهيئة MySQL 8.4 وPython 3.10 أو أحدث. يستخدم Node.js 18 أو أحدث لقراءة المحتوى الافتراضي عند إنشاء قاعدة جديدة. ثبّت موصل Python في بيئتك الافتراضية من مجلد المستودع:
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r database/requirements.txt
 ```
 
 اضبط متغيرات الاتصال في الطرفية أو في إعدادات الأسرار. خزّن كلمة المرور خارج المستودع.
@@ -58,13 +58,13 @@ python -m pip install -r requirements.txt
 أنشئ قاعدة فارغة مسبقًا، أو اسمح لحساب التهيئة بإنشائها. لتعبئة القاعدة بالمحتوى الافتراضي:
 
 ```sh
-python scripts/init_db.py
+python database/init_db.py
 ```
 
 لنقل البيانات الموجودة، استخدم الخيار التالي **عند التهيئة الأولى** لقاعدة MySQL فارغة:
 
 ```sh
-python scripts/init_db.py --from-sqlite ../madar-anas-data/madar.sqlite3
+python database/init_db.py --from-sqlite ../madar-anas-data/madar.sqlite3
 ```
 
 تُنقل البرامج والخدمات وترتيبها وحالة ظهورها، وإعدادات التواصل. يُقرأ ملف SQLite دون تعديل، وإعادة تهيئة MySQL دون خيار الاستيراد تحافظ على البيانات الموجودة. عند اختيار قاعدة سبق تهيئتها، يتوقف الاستيراد قبل استبدال أي محتوى.
