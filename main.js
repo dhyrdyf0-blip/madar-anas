@@ -40,6 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // إرسال بيانات النموذج إلى واتساب
   const form = document.getElementById('contactForm');
   const feedback = document.getElementById('formFeedback');
+  let whatsappNumber = '';
+  MadarData.readPublic().then(content => {
+    whatsappNumber = content.settings.whatsapp;
+    form.querySelector('[type="submit"]').disabled = false;
+  }).catch(() => { feedback.textContent = 'تعذّر تحميل بيانات التواصل حاليًا.'; });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -50,8 +55,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = String(formData.get('phone')).trim();
     const message = String(formData.get('message')).trim();
 
-    // رقم واتساب مدار تك غير موجود في ملف التكليف؛ ضع الرقم الرسمي هنا مع رمز الدولة
-    const whatsappNumber = window.MadarData?.read().settings.whatsapp || '';
     const text = [
       'مرحباً مدار تك، لدي استفسار جديد:',
       `الاسم: ${name}`,
@@ -73,19 +76,28 @@ document.addEventListener('DOMContentLoaded', () => {
   // Slider: التنقل بين الشرائح
   const track = document.getElementById('spotlightTrack');
   const progress = document.getElementById('sliderProgress');
-  const slides = track ? Array.from(track.children) : [];
+  const slideCount = () => track.children.length;
   let activeSlide = 0;
   const renderSlide = () => {
-    if (!track || !slides.length) return;
-    track.style.transform = `translateX(-${activeSlide * (100 / slides.length)}%)`;
-    if (progress) progress.style.width = `${((activeSlide + 1) / slides.length) * 100}%`;
+    if (!slideCount()) return;
+    track.style.transform = `translateX(${activeSlide * 100}%)`;
+    Array.from(track.children).forEach((slide, index) => { slide.inert = index !== activeSlide; });
+    if (progress) progress.style.width = `${((activeSlide + 1) / slideCount()) * 100}%`;
   };
+  MadarData.readPublic().then(() => {
+    document.querySelectorAll('.slider-controls button').forEach(button => {
+      button.disabled = slideCount() < 2;
+    });
+    renderSlide();
+  }).catch(() => {});
   document.getElementById('slideNext')?.addEventListener('click', () => {
-    activeSlide = (activeSlide + 1) % slides.length;
+    if (!slideCount()) return;
+    activeSlide = (activeSlide + 1) % slideCount();
     renderSlide();
   });
   document.getElementById('slidePrev')?.addEventListener('click', () => {
-    activeSlide = (activeSlide - 1 + slides.length) % slides.length;
+    if (!slideCount()) return;
+    activeSlide = (activeSlide - 1 + slideCount()) % slideCount();
     renderSlide();
   });
 

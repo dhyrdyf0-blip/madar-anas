@@ -1,6 +1,5 @@
-/* Shared local content store. No remote publication or authentication is implied. */
+/* Content defaults, validation, and the browser API client. */
 (() => {
-  const key = 'madar-content-v1';
   const defaults = {
     programs: [
       {id:'web',title:'Front-End Development',category:'مسار تقني',description:'تعلم أساسيات تطوير واجهات المواقع الإلكترونية.',published:true},
@@ -28,9 +27,37 @@
     }
     return data;
   }
-  function read() {
-    try { const raw = localStorage.getItem(key); return raw ? validate(JSON.parse(raw)) : structuredClone(defaults); }
-    catch { return structuredClone(defaults); }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = {defaults, validate};
+    return;
   }
-  window.MadarData = {key, read, validate, defaults:()=>structuredClone(defaults), save(data) {validate(data); localStorage.setItem(key,JSON.stringify(data));}};
+
+  async function request(path, options) {
+    const response = await fetch(path, options);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || 'تعذّر الاتصال بخادم المحتوى.');
+    }
+    return response.json();
+  }
+
+  let publicContent;
+  window.MadarData = {
+    validate,
+    readPublic() {
+      publicContent ??= request('/api/content').catch(error => {
+        publicContent = undefined;
+        throw error;
+      });
+      return publicContent;
+    },
+    readAdmin: () => request('/dashboard/api/content'),
+    save(data, revision) {
+      return request('/dashboard/api/content', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({data: validate(data), revision})
+      });
+    }
+  };
 })();

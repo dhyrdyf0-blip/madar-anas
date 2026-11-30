@@ -49,13 +49,15 @@
     overview: ['نظرة عامة', 'تابع محتوى الموقع من مكان واحد.'],
     programs: ['البرامج التدريبية', 'أضف برامج الموقع وعدّل محتواها وحالة ظهورها.'],
     services: ['الخدمات', 'أدر الخدمات التي تعرضها على الموقع.'],
-    visibility: ['مراجعة الظهور', 'راجع حالة البرامج والخدمات وغيّر ظهورها في نسخة الموقع المحلية.'],
+    visibility: ['مراجعة الظهور', 'راجع حالة البرامج والخدمات وغيّر ظهورها على الموقع.'],
     'site-preview': ['معاينة الموقع', 'افتح القسم الذي تريد مراجعته في الموقع.'],
     settings: ['إعدادات التواصل', 'حدّث بيانات التواصل التي تظهر على الموقع.'],
     backup: ['النسخ الاحتياطي', 'احتفظ بنسخة من محتوى الموقع أو استعد نسخة محفوظة.']
   };
   const catalogs = {};
-  let data = MadarData.read();
+  let data;
+  let revision;
+  let saving = false;
   let view;
 
   function currentPage() {
@@ -66,8 +68,22 @@
   const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const badge = item => `<span class="badge ${item.published?'':'draft'}">${item.published?'ظاهر':'مخفي'}</span>`;
   function feedback(text,error=false){$('#feedback').textContent=text;$('#feedback').classList.toggle('error',error);}
-  function save(next){try{MadarData.save(next);data=next;feedback('تم حفظ التغييرات في هذا المتصفح.');return true;}catch(e){feedback('تعذر الحفظ: '+e.message,true);return false;}}
+  async function save(next) {
+    if (saving) return false;
+    saving = true;
+    try {
+      ({data, revision} = await MadarData.save(next, revision));
+      feedback('تم حفظ التغييرات في قاعدة البيانات.');
+      return true;
+    } catch (error) {
+      feedback('تعذّر الحفظ: ' + error.message, true);
+      return false;
+    } finally {
+      saving = false;
+    }
+  }
   function render(){
+    if (!data) return;
     if (view === 'overview') {
       const stats = [
         ['البرامج التدريبية', data.programs.length],
@@ -149,11 +165,11 @@
   }
 
   $('#visibilityFilter').addEventListener('change', renderVisibility);
-  $('#visibilityItems').addEventListener('click', event => {
+  $('#visibilityItems').addEventListener('click', async event => {
     const button = event.target.closest('button[data-id]');
     if (!button) return;
     const {type, id} = button.dataset;
-    if (!toggleVisibility(type, id)) return;
+    if (!(await toggleVisibility(type, id)) || view !== 'visibility') return;
     renderVisibility();
     const replacement = [...$('#visibilityItems').querySelectorAll('button')].find(
       control => control.dataset.type === type && control.dataset.id === id
@@ -189,7 +205,7 @@
   function navigate(focusHeading = false) {
     if ($('#editor').open) $('#editor').close();
     view = currentPage();
-    document.querySelectorAll('.view').forEach(section => { section.hidden = section.id !== view; });
+    document.querySelectorAll('.view').forEach(section => { section.hidden = !data || section.id !== view; });
     document.querySelectorAll('[data-view]').forEach(link => {
       if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -198,8 +214,10 @@
     $('#breadcrumb').textContent = pageTitle.textContent = title;
     $('#pageDescription').textContent = description;
     document.title = `${title} | مدار تك`;
-    feedback('');
-    if (view === 'settings') loadSettings();
+    if (data) {
+      feedback('');
+      if (view === 'settings') loadSettings();
+    }
     render();
     if (focusHeading) {
       pageTitle.focus({preventScroll: true});
@@ -241,6 +259,7 @@
   });
 
   function edit(item){
+    if (saving) return;
     $('#editorFeedback').textContent = '';
     const form=$('#itemForm');form.reset();form.elements.id.value=item?.id||'';
     for(const name of ['title','category','description'])form.elements[name].value=item?.[name]||'';
@@ -251,30 +270,33 @@
     $('#editor').showModal();form.elements.title.focus();
   }
   for(const selector of ['#closeEditor','#cancelEditor'])$(selector).addEventListener('click',()=>$('#editor').close());
-  $('#itemForm').addEventListener('submit',event=>{
-    event.preventDefault();const form=event.currentTarget;
-    const item={id:form.elements.id.value||crypto.randomUUID(),title:form.elements.title.value.trim(),category:form.elements.category.value.trim(),description:form.elements.description.value.trim(),published:form.elements.published.checked};
+  $('#itemForm').addEventListener('submit', async event =>{
+    event.preventDefault();
+    if (saving) return;
+    const form=event.currentTarget;
+    const item={id:form.elements.id.value||crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-'),title:form.elements.title.value.trim(),category:form.elements.category.value.trim(),description:form.elements.description.value.trim(),published:form.elements.published.checked};
     const next=structuredClone(data),index=next[view].findIndex(x=>x.id===item.id);
     if(index<0)next[view].push(item);else next[view][index]=item;
-    if (save(next)) {
+    if (await save(next)) {
       $('#editor').close();
       render();
     } else {
       $('#editorFeedback').textContent = $('#feedback').textContent;
     }
   });
-  function changeItem(event) {
+  async function changeItem(event) {
+    if (saving) return;
     const button=event.target.closest('[data-action]');if(!button)return;
     const item=data[view].find(x=>x.id===button.dataset.id);if(!item)return;
     if(button.dataset.action==='edit'){edit(item);return;}
     if(button.dataset.action==='delete'&&!confirm('حذف «'+item.title+'»؟ لا يمكن التراجع عن الحذف.'))return;
     if (button.dataset.action === 'toggle') {
-      if (toggleVisibility(view, item.id)) render();
+      if (await toggleVisibility(view, item.id)) render();
       return;
     }
     const next = structuredClone(data);
     next[view] = next[view].filter(entry => entry.id !== item.id);
-    if (save(next)) render();
+    if (await save(next)) render();
   }
   $('#settingsForm').addEventListener('submit',event=>{event.preventDefault();const next=structuredClone(data);next.settings=Object.fromEntries(new FormData(event.currentTarget));for(const k in next.settings)next.settings[k]=next.settings[k].trim();save(next);});
   $('#exportData').addEventListener('click',()=>{
@@ -282,9 +304,13 @@
   });
   $('#importData').addEventListener('change',async event=>{
     const file=event.target.files[0];if(!file)return;
-    try{if(file.size>1000000)throw Error('الملف كبير جدًا');const next=MadarData.validate(JSON.parse(await file.text()));if(confirm(`استيراد ${next.programs.length} من البرامج و${next.services.length} من الخدمات وبيانات التواصل؟ سيحل الملف محل المحتوى المحلي.`)&&save(next)){render();feedback('تم استيراد المحتوى بنجاح.');}}
+    try{if(file.size>1000000)throw Error('الملف كبير جدًا');const next=MadarData.validate(JSON.parse(await file.text()));if(confirm(`استيراد ${next.programs.length} من البرامج و${next.services.length} من الخدمات وبيانات التواصل؟ سيحل الملف محل المحتوى في قاعدة البيانات.`) && await save(next)){if(view==='settings')loadSettings();render();feedback('تم استيراد المحتوى بنجاح.');}}
     catch(e){feedback('تعذر الاستيراد: '+e.message,true);}finally{event.target.value='';}
   });
-  window.addEventListener('storage',event=>{if(event.key===MadarData.key){data=MadarData.read();if(view==='settings')loadSettings();render();feedback('تم تحديث المحتوى من نافذة أخرى.');}});
   navigate();
+  feedback('جارٍ تحميل المحتوى…');
+  MadarData.readAdmin().then(snapshot => {
+    ({data, revision} = snapshot);
+    navigate();
+  }).catch(error => feedback(error.message, true));
 })();

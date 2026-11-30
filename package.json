@@ -1,0 +1,14 @@
+{
+  "name": "madar-anas",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mysql2": "3.26.0"
+  }
+}
