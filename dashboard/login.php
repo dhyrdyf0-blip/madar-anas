@@ -7,6 +7,7 @@ require_once __DIR__ . '/../database/auth.php';
 
 $error = '';
 $ready = false;
+$firstSetup = false;
 try {
     madar_start_session();
     $db = madar_database(madar_config());
@@ -15,10 +16,27 @@ try {
         exit;
     }
     $ready = $db->query("SELECT 1 FROM users WHERE role = 'admin' AND active = 1 LIMIT 1")->fetchColumn() !== false;
-    if (!$ready) {
+    $firstSetup = !$ready && madar_local_request() &&
+        $db->query('SELECT 1 FROM users LIMIT 1')->fetchColumn() === false;
+    if ($firstSetup && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $admin = $_POST['admin_password'] ?? null;
+        $editor = $_POST['editor_password'] ?? null;
+        if (!madar_valid_csrf($_POST['csrf'] ?? null)) {
+            http_response_code(403);
+            $error = 'أعد تحميل الصفحة قبل إنشاء الحسابات.';
+        } elseif (!is_string($admin) || !is_string($editor) ||
+            !madar_password_valid($admin) || !madar_password_valid($editor) || $admin === $editor) {
+            http_response_code(400);
+            $error = 'اختر كلمتي مرور مختلفتين، بطول من 8 إلى 72 بايت لكل واحدة.';
+        } else {
+            madar_initialize_accounts($db, $admin, $editor);
+            header('Location: login.php', true, 303);
+            exit;
+        }
+    } elseif (!$ready && !$firstSetup) {
         http_response_code(503);
-        $error = 'القاعدة جاهزة. شغّل database/setup.php مرة واحدة لإنشاء حسابَي الدخول.';
-    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $error = 'لا يوجد حساب مدير نشط. استخدم إعداد الحسابات من الطرفية أو استعد حساب المدير الموجود.';
+    } elseif ($ready && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = $_POST['username'] ?? null;
         $password = $_POST['password'] ?? null;
         if (madar_valid_csrf($_POST['csrf'] ?? null) && is_string($username) && is_string($password)
@@ -30,6 +48,8 @@ try {
         $error = 'تعذّر تسجيل الدخول. تحقّق من البيانات أو حاول بعد دقيقة.';
     }
 } catch (Throwable $exception) {
+    $firstSetup = false;
+    $ready = false;
     error_log($exception->getMessage());
     http_response_code(503);
     $error = 'تعذّر تشغيل تسجيل الدخول. شغّل database/setup.php من طرفية المشروع لإكمال الإعداد أو تشخيص الاتصال.';
@@ -51,7 +71,15 @@ try {
     <h1>تسجيل الدخول</h1>
     <p>ادخل إلى لوحة إدارة الموقع.</p>
     <?php if ($error !== ''): ?><p class="login-error" role="alert"><?= madar_html($error) ?></p><?php endif; ?>
-    <?php if ($ready): ?>
+    <?php if ($firstSetup): ?>
+      <p>التشغيل الأول. اختر كلمة مرور لكل حساب.</p>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= madar_html(madar_csrf()) ?>">
+        <label>كلمة مرور المدير <bdi>admin</bdi><input name="admin_password" type="password" autocomplete="new-password" dir="ltr" required minlength="8" maxlength="72"></label>
+        <label>كلمة مرور المحرر <bdi>editor</bdi><input name="editor_password" type="password" autocomplete="new-password" dir="ltr" required minlength="8" maxlength="72"></label>
+        <button class="button" type="submit">إنشاء الحسابين</button>
+      </form>
+    <?php elseif ($ready): ?>
       <form method="post">
         <input type="hidden" name="csrf" value="<?= madar_html(madar_csrf()) ?>">
         <label>اسم المستخدم<input name="username" autocomplete="username" dir="ltr" required maxlength="32"></label>

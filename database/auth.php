@@ -95,3 +95,29 @@ function madar_html(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+
+function madar_initialize_accounts(PDO $db, string $adminPassword, string $editorPassword): bool
+{
+    $hashes = [
+        'admin' => password_hash($adminPassword, PASSWORD_DEFAULT),
+        'editor' => password_hash($editorPassword, PASSWORD_DEFAULT),
+    ];
+    $db->beginTransaction();
+    try {
+        $db->query('SELECT version FROM madar_schema WHERE id = 1 FOR UPDATE')->fetchColumn();
+        if ($db->query('SELECT 1 FROM users LIMIT 1')->fetchColumn() !== false) {
+            $db->rollBack();
+            return false;
+        }
+        $insert = $db->prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)');
+        foreach ($hashes as $role => $hash) {
+            $insert->execute([$role, $hash, $role]);
+        }
+        $db->commit();
+        return true;
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
+}

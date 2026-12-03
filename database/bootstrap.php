@@ -16,13 +16,18 @@ function madar_config(): array
         return require $file;
     }
     // The default XAMPP account is only used for direct, local browser requests.
-    if (getenv('MADAR_CONFIG') === false &&
-        in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1', '::ffff:127.0.0.1'], true) &&
-        preg_match('/\A(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?\z/i', $_SERVER['HTTP_HOST'] ?? '') === 1 &&
-        !isset($_SERVER['HTTP_FORWARDED']) && !isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+    if (getenv('MADAR_CONFIG') === false && madar_local_request()) {
         return require __DIR__ . '/config.example.php';
     }
     throw new RuntimeException('Database configuration file is missing.');
+}
+
+function madar_local_request(): bool
+{
+    return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1', '::ffff:127.0.0.1'], true) &&
+        preg_match('/\A(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?\z/i', $_SERVER['HTTP_HOST'] ?? '') === 1 &&
+        !isset($_SERVER['HTTP_FORWARDED']) && !isset($_SERVER['HTTP_X_FORWARDED_FOR']) &&
+        !isset($_SERVER['HTTP_X_FORWARDED_HOST']) && !isset($_SERVER['HTTP_X_FORWARDED_PROTO']);
 }
 
 function madar_json(int $status, array $data): void
